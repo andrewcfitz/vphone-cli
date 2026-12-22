@@ -16,7 +16,7 @@ Three processes each do one thing (`VPhoneGuestComponents/CarPlay`):
 
 | Process | Part |
 | --- | --- |
-| backboardd | Adds a 1280x720 `CAWindowServerVirtualDisplay` in `_detectDisplays`, disabled and untagged. Turning it on gives it the connection tag the guest calls "car" and enables it. FrontBoard then publishes a `Car` display of 640x360 points at 2x. |
+| backboardd | Adds a 1280x720 `CAWindowServerVirtualDisplay` in `_detectDisplays`, disabled and untagged. Turning it on gives it the connection tag the guest calls "car", held until it is off, and enables it. FrontBoard then publishes a `Car` display of 640x360 points at 2x. |
 | SpringBoard | Sends the display's `CADisplay` an `update`, so FrontBoard sees the tag change, then creates and holds a `CRSSessionController`. That is what has iOS launch the CarPlay app. |
 | CarPlay | Gives `CARSessionStatus` a `CARSession` in place of the one an accessory endpoint would have built. CarKit asks the session for each property by name; the answers describe one touch screen. |
 
@@ -108,10 +108,11 @@ iPhone17,3 on iOS 27.3 with the `standard` patches plus this one, from a cold
 boot:
 
 - Turned on as soon as the guest answered after a cold boot, it drew 8 of 8
-  times, in 3.6 to 10.6 seconds. The second tagging came while it was on in 5.
+  times, in 3.6 to 10.6 seconds, with a library that also logged each tag, and
+  4 of 4 without the logging. The second tagging came while it was on in 5.
   Without the held tag, 7 of 8 stayed black.
-- A guest still starting can refuse the first try. The first start after an
-  install took 19 seconds to draw.
+- A guest still starting can refuse the first try. A start after
+  that took up to 19 seconds to draw.
 - A held finger is lifted before the display goes off, and `up` returned 4 to
   27 ms after the call.
 - The CarPlay home screen draws, with the wallpaper and dock at full size.
