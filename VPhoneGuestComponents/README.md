@@ -135,8 +135,8 @@ hinge takes.
 loaded by SystemHook into backboardd, SpringBoard and the CarPlay app on an
 iPhone other than the Duo. It is off in every preset. With it installed,
 `display.carplay.configure` adds a car's screen to the guest and starts CarPlay
-on it with no accessory; until then it changes nothing a real CarPlay
-connection uses. See `Research/Guest/virtual_carplay_display.md`.
+on it with no accessory. Until then its display is disabled and the CarPlay app
+is not hooked. See `Research/Guest/virtual_carplay_display.md`.
 
 `system-apps-cfw-memory_warning` installs `libvphonememorywarning.dylib` on
 iOS 18 and later. The guest targets one verified foreground PID. On the main

@@ -81,8 +81,8 @@ iPhone17,3 on iOS 27.3 with the `standard` patches plus this one, from a cold
 boot:
 
 - The CarPlay home screen draws, with the wallpaper and dock at full size.
-- A tap opens Settings, and the home button returns. Twelve swipes between home
-  pages all landed.
+- A tap opens Settings, and the home button returns. Swipes in
+  both directions change the page, 11 times in a row.
 - A tap on the phone while the car is on goes to the phone.
 - Turning it off ends the CarPlay process. Turning it on again, or on while it
   is on, starts a new one that draws.

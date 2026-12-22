@@ -1235,7 +1235,7 @@ public enum FirmwareGuestSystemPatchSet {
                 summary: """
                 Installs libvphonecarplay.dylib, loaded by SystemHook into backboardd, SpringBoard \
                 and the CarPlay app. Device > CarPlay then shows a car's screen in a Mac window, \
-                with touch and no accessory. Nothing changes until it is turned on. While it is, \
+                with touch and no accessory. It is inert until turned on. While it is on, \
                 CarPlay is told Siri is available. Experimental, off by default. iPhones other than \
                 the Duo only.
                 """,
