@@ -172,12 +172,12 @@ enum DeviceMethod: String, GuestMethod {
                                 .optional("ok", .boolean),
                                 .optional("width", .integer)])
         case .displayExternalFrame: MethodSpec(summary: "Capture one JPEG frame of the external display, base64 encoded", result: [.required("data", .string), .required("mime_type", .string)])
-        case .displayCarPlayStatus: MethodSpec(summary: "Read whether the virtual CarPlay display is on, and its size in pixels", result: [.required("enabled", .any),
+        case .displayCarPlayStatus: MethodSpec(summary: "Read whether the virtual CarPlay display is on, and its size in pixels", result: [.required("enabled", .boolean),
                                                         .required("height", .any),
                                                         .required("width", .any)])
         case .displayCarPlayConfigure:
             MethodSpec(.required("enabled", .boolean, "true starts CarPlay on a virtual car display, false ends it"),
-                       summary: "Start or end CarPlay on a virtual car display", result: [.required("enabled", .any),
+                       summary: "Start or end CarPlay on a virtual car display", result: [.required("enabled", .boolean),
                                 .required("height", .any),
                                 .required("width", .any)])
         case .displayCarPlayFrame: MethodSpec(summary: "Capture one JPEG frame of the CarPlay display, base64 encoded", result: [.required("data", .string), .required("mime_type", .string)])

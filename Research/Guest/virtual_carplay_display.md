@@ -77,10 +77,20 @@ window and open it again.
 
 ## Checks
 
-The mechanism was worked out with a prototype of the same hooks on iPhone17,3,
-iOS 27.3: the CarPlay home screen from a cold boot, Music, a third-party
-CarPlay app and six taps at known positions all worked. This component, a
-rewrite of that prototype, has been built but not yet run in a guest.
+iPhone17,3 on iOS 27.3 with the `standard` patches plus this one, from a cold
+boot:
+
+- The CarPlay home screen draws, with the wallpaper and dock at full size.
+- A tap opens Settings, and the home button returns. Twelve swipes between home
+  pages all landed.
+- A tap on the phone while the car is on goes to the phone.
+- Turning it off ends the CarPlay process. Turning it on again, or on while it
+  is on, starts a new one that draws.
+- `frame` and `touch` are refused while the display is off.
+- `frame` answered 78 times a second, one request at a time.
+
+The library was placed on the system volume directly, not with
+`cfw update-environment`.
 
 ## Not covered
 
