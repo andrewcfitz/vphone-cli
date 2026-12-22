@@ -430,6 +430,7 @@ class VPhoneVirtualMachineAppDelegate: NSObject, NSApplicationDelegate {
                 mc?.updateClipboardAvailability(available: caps.contains("clipboard"))
                 mc?.updateSettingsAvailability(available: true)
                 mc?.memoryWarningItem?.isEnabled = caps.contains("memory_warning")
+                mc?.carPlayItem?.isEnabled = caps.contains("carplay_display")
                 mc?.updateRestartAvailability(available: caps.contains("system_control"))
                 mc?.updateShutDownAvailability(available: caps.contains("system_shutdown"))
                 mc?.updateUDIDAvailability(available: caps.contains("udid_override"))
@@ -479,6 +480,7 @@ class VPhoneVirtualMachineAppDelegate: NSObject, NSApplicationDelegate {
                 mc?.updateClipboardAvailability(available: false)
                 mc?.updateSettingsAvailability(available: false)
                 mc?.memoryWarningItem?.isEnabled = false
+                mc?.carPlayItem?.isEnabled = false
                 mc?.updateRestartAvailability(available: false)
                 mc?.updateShutDownAvailability(available: false)
                 mc?.updateUDIDAvailability(available: false)

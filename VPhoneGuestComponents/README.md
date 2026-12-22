@@ -22,6 +22,7 @@ hook and MISFix filter plists, and the GPU provenance note:
 | Virtual hinge angle | `hinge/libvphonehinge.dylib` |
 | Foldable SpringBoard guard | `foldguard/libvphonefoldguard.dylib` |
 | Foldable inner display | `folddisplay/libvphonefolddisplay.dylib` |
+| CarPlay display | `carplay/libvphonecarplay.dylib` |
 | Device attitude | `attitude/libvphoneattitude.dylib` |
 | UIKit memory warning | `memorywarning/libvphonememorywarning.dylib` |
 | Cellular services | `cellular/libvphonecellular.dylib` |
@@ -129,6 +130,13 @@ only; `make test-hinge` checks the configuration transport, the relay resend
 against stand-in classes and, on a Mac, the dictionaries' serialization round
 trip, size and vendor-defined event, and which client-dispatched events the
 hinge takes.
+
+`system-springboard-exp-carplay_display` installs `libvphonecarplay.dylib`,
+loaded by SystemHook into backboardd, SpringBoard and the CarPlay app on an
+iPhone other than the Duo. It is off in every preset. With it installed,
+`display.carplay.configure` adds a car's screen to the guest and starts CarPlay
+on it with no accessory. Until then its display is disabled and the CarPlay app
+is not hooked. See `Research/Guest/virtual_carplay_display.md`.
 
 `system-apps-cfw-memory_warning` installs `libvphonememorywarning.dylib` on
 iOS 18 and later. The guest targets one verified foreground PID. On the main

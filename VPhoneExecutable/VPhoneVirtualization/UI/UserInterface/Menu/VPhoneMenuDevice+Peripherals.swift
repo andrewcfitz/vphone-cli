@@ -68,6 +68,20 @@ extension VPhoneMenuController {
         else { externalDisplayWindow.disconnect() }
     }
 
+    @objc func toggleCarPlay() {
+        if carPlayWindow.isOpen {
+            carPlayWindow.close()
+            return
+        }
+        guard !carPlayWindow.isConfiguring else { return }
+        carPlayWindow.onVisibilityChange = { [weak self] visible in self?.carPlayItem?.state = visible ? .on : .off }
+        Task {
+            do { try await carPlayWindow.connect() } catch {
+                VPhoneAlert.present(title: "CarPlay", message: error.localizedDescription, style: .warning)
+            }
+        }
+    }
+
     /// Saved to this machine's config.plist; it takes effect from the next
     /// guest start and does not unlock the guest now.
     @objc func toggleUnlockAtStartup() {

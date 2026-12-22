@@ -172,6 +172,13 @@ extension VPhoneMenuController {
         externalItem.isEnabled = false
         externalDisplayItem = externalItem
         menu.addItem(externalItem)
+        let carPlayItem = makeItem("CarPlay", action: #selector(toggleCarPlay))
+        carPlayItem.toolTip = VPhoneLocalization.text(
+            "Open a CarPlay screen for this device. Requires the CarPlay display patch.",
+        )
+        carPlayItem.isEnabled = false
+        self.carPlayItem = carPlayItem
+        menu.addItem(carPlayItem)
         // Off unless asked for: the device's rounded corners cut the screen's.
         let deviceFrameItem = makeItem("Show Device Frame", action: #selector(toggleDeviceFrameDisplay))
         deviceFrameItem.state = VPhoneDeviceFrameDisplay.isEnabled ? .on : .off

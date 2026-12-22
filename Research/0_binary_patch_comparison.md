@@ -8909,3 +8909,12 @@ Checked on an M4 with iPhone17,3, iOS 26.6.2 (23G90) on cloudOS 26.4
 restaged its firmware (`system-volume-root-hash=root_hash.img4`), logged
 `authenticate_root_hash:699: disk1s1 successfully validated on-disk root hash`
 and had vphoned answering after 17 s.
+
+## CarPlay display without a car (2026-12-22)
+
+No binary change. `system-springboard-exp-carplay_display` (guest system set,
+off in every preset, iOS 27, iPhones other than the Duo) installs
+`/usr/lib/libvphonecarplay.dylib`, which SystemHook loads into backboardd,
+SpringBoard and the CarPlay app. All hooks are Objective-C method replacements
+at run time. Removing the library reverts them on the next boot. See
+`Research/Guest/virtual_carplay_display.md`.

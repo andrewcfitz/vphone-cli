@@ -730,6 +730,9 @@ struct VPhoneCustomFirmwareInstaller {
             notApplicableGuest.insert(FirmwareGuestSystemPatchSet.hinge)
             notApplicableGuest.insert(FirmwareGuestSystemPatchSet.foldGuard)
         }
+        if device.family != .iPhone || Self.isFoldable(device) {
+            notApplicableGuest.insert(FirmwareGuestSystemPatchSet.carPlayDisplay)
+        }
         if !device.usesTVOS {
             notApplicableGuest.insert(FirmwareGuestSystemPatchSet.tvTPRO)
         }
@@ -1637,6 +1640,7 @@ struct VPhoneCustomFirmwareInstaller {
                     && identifier != FirmwareGuestSystemPatchSet.attitude
                     && identifier != FirmwareGuestSystemPatchSet.cellular
                     && identifier != FirmwareGuestSystemPatchSet.memoryWarning
+                    && identifier != FirmwareGuestSystemPatchSet.carPlayDisplay
                     && identifier != FirmwareGuestSystemPatchSet.hinge
                     && identifier != FirmwareGuestSystemPatchSet.bluetoothHCITransport
                     && identifier != FirmwareGuestSystemPatchSet.homeViewCampoDisplay
@@ -2245,6 +2249,7 @@ struct VPhoneCustomFirmwareInstaller {
             (FirmwareGuestSystemPatchSet.hinge, "libvphonehinge.dylib"),
             (FirmwareGuestSystemPatchSet.foldGuard, "libvphonefoldguard.dylib"),
             (FirmwareGuestSystemPatchSet.foldDisplay, "libvphonefolddisplay.dylib"),
+            (FirmwareGuestSystemPatchSet.carPlayDisplay, "libvphonecarplay.dylib"),
         ] {
             isolate([identifier]) {
                 let path = "usr/lib/" + library
@@ -2258,6 +2263,8 @@ struct VPhoneCustomFirmwareInstaller {
                     || identifier == FirmwareGuestSystemPatchSet.foldDisplay
                 let wanted = on(identifier)
                     && (!foldOnly || Self.isFoldable(guestDevice))
+                    && (identifier != FirmwareGuestSystemPatchSet.carPlayDisplay
+                        || (guestDevice.family == .iPhone && !Self.isFoldable(guestDevice)))
                 if wanted {
                     try system.replaceFile(path, fromFileAt: VPhoneGuestBinaries.resolve(library),
                                            mode: 0o755, owner: Self.guestOwner)

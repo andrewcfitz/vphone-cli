@@ -68,6 +68,7 @@ public enum FirmwareGuestSystemPatchSet {
     public static let hinge = "system-backboardd-cfw-hinge"
     public static let foldGuard = "system-springboard-cfw-fold_guard"
     public static let foldDisplay = "system-springboard-cfw-fold_display"
+    public static let carPlayDisplay = "system-springboard-exp-carplay_display"
     public static let memoryWarning = "system-apps-cfw-memory_warning"
     public static let attitude = "system-apps-cfw-attitude"
     public static let cellular = "system-apps-cfw-cellular"
@@ -1225,6 +1226,20 @@ public enum FirmwareGuestSystemPatchSet {
                 Experimental. Acts only on iPhone19,4.
                 """,
                 target: .guestFile(path: "/usr/lib/libvphonefolddisplay.dylib"),
+                applicability: VPhonePatchApplicability(iOSBase: .major(27)),
+            ),
+
+            VPhonePatchDeclaration(
+                identifier: carPlayDisplay,
+                title: "CarPlay display",
+                summary: """
+                Installs libvphonecarplay.dylib, loaded by SystemHook into backboardd, SpringBoard \
+                and the CarPlay app. Device > CarPlay then shows a car's screen in a Mac window, \
+                with touch and no accessory. It is inert until turned on. While it is on, \
+                CarPlay is told Siri is available. Experimental, off by default. iPhones other than \
+                the Duo only.
+                """,
+                target: .guestFile(path: "/usr/lib/libvphonecarplay.dylib"),
                 applicability: VPhonePatchApplicability(iOSBase: .major(27)),
             ),
 
