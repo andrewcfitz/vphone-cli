@@ -647,6 +647,7 @@ struct FirmwarePatchSetCatalogTests {
                     && $0.identifier != FirmwareGuestSystemPatchSet.visionOSFramePacing
                     && $0.identifier != FirmwareGuestSystemPatchSet.visionOSMigrationProgress
                     && $0.identifier != FirmwareGuestSystemPatchSet.bluetoothHCITransport
+                    && $0.identifier != FirmwareGuestSystemPatchSet.carPlayDisplay
                     && $0.identifier != FirmwareGuestSystemPatchSet.visionOSUXMIPC
                     && !FirmwareGuestSystemPatchSet.visionOSDisplayIPCPatches.contains($0.identifier)
                     && $0.identifier != FirmwareGuestSystemPatchSet.homePodTopCap
@@ -1156,6 +1157,17 @@ struct FirmwarePatchSetCatalogTests {
             } else {
                 #expect(match == builtIn, "\(builtIn.identifier).plist differs from the built-in copy")
             }
+        }
+    }
+
+    @Test
+    func `CarPlay display is an iOS 27 patch every preset leaves off`() throws {
+        let id = FirmwareGuestSystemPatchSet.carPlayDisplay
+        let declaration = try #require(FirmwarePatchSetCatalog.allDeclarations.first { $0.identifier == id })
+        #expect(declaration.applicability.matches(iOSBase: VPhoneVersion("27.3"), cloudOS: VPhoneVersion("26.4")))
+        #expect(!declaration.applicability.matches(iOSBase: VPhoneVersion("26.6"), cloudOS: VPhoneVersion("26.4")))
+        for preset in FirmwarePatchSetCatalog.builtInPresets {
+            #expect(!preset.selection.includes(id), "\(preset.identifier) selects \(id)")
         }
     }
 

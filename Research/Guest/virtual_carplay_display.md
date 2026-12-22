@@ -1,0 +1,90 @@
+# CarPlay on a virtual display, with no car (2026-12-22)
+
+Scope: iPhone17,3 on iOS 27.3 (24C69). `system-springboard-exp-carplay_display`
+installs `libvphonecarplay.dylib`, off in every preset, for iPhones other than
+the Duo on iOS 27. It does not touch a real CarPlay connection
+(`carplay_connection_diagnosis.md`), needs no accessory, no CarPlay Simulator
+and no pairing, and changes no file iOS ships.
+
+Device > CarPlay opens the car's screen in a Mac window, and the mouse is a
+finger on it. The guest methods are `display.carplay.configure`, `status`,
+`frame` and `touch` (`Research/vphoned_http_api.md`).
+
+## How it works
+
+Three processes each do one thing (`VPhoneGuestComponents/CarPlay`):
+
+| Process | Part |
+| --- | --- |
+| backboardd | Adds a 1280x720 `CAWindowServerVirtualDisplay` in `_detectDisplays`, disabled and untagged. Turning it on gives it the connection tag the guest calls "car" and enables it. FrontBoard then publishes a `Car` display of 640x360 points at 2x. |
+| SpringBoard | Sends the display's `CADisplay` an `update`, so FrontBoard sees the tag change, then creates and holds a `CRSSessionController`. That is what has iOS launch the CarPlay app. |
+| CarPlay | Gives `CARSessionStatus` a `CARSession` in place of the one an accessory endpoint would have built. CarKit asks the session for each property by name; the answers describe one touch screen. |
+
+An app with a CarPlay scene needs nothing: iOS opens it on the car's display as
+it would in a car.
+
+### The session
+
+`-[CARSessionStatus _sessionUpdatesQueue_updateSession]` normally looks for an
+endpoint. The replacement builds a `CARSession` with plain `init`, sets the two
+ivars its own initializer would have (`_observers`, `_configuration`), and
+announces it with `_sessionUpdatesQueue_notifyDidConnectSession:`.
+
+- `ScreenID` must be the `uniqueId` of the `Car` display, or the scene never
+  finds its screen.
+- Each `CARScreenInfo` needs `setCurrentViewArea:`. An accessory chooses the
+  view area after it connects. With none current, the dock and the wallpaper
+  are 0x0 and the screen stays black with no error.
+- `isAuthenticated`, `isActivated` and `_sessionReady` answer yes for this one
+  session. Every other session gets the original answer.
+- `-[DBSiriMonitor siriEnabled]` answers yes. CarPlay shows only a lock-out
+  screen while Siri is off, and a guest with no Apple Account cannot turn Siri
+  on. Siri itself does not work.
+
+The hooks are installed only in a CarPlay app that starts while the display is
+on. Each checks its method's signature first; one mismatch leaves the process
+unhooked, with a line in `vphone-carplay.log`.
+
+### Touch
+
+backboardd asks which display a digitizer belongs to for every event. During a
+car touch the phone's one digitizer answers with the car's display, the way the
+Duo's moves between its panels (`FoldDisplayBackboard.m`). vphoned publishes the
+time until which that holds: 30 seconds from the last event while the finger is
+down, 100 ms after it lifts. A lost lift therefore cannot leave the phone's
+screen dead, but a finger on the phone during a car touch lands on the car.
+
+### Turning it off
+
+Closing the window turns the display off, invalidates the
+`CRSSessionController` and has the CarPlay app exit. CarKit reads the car once,
+so the next connection starts a new app. A respring ends the session; close the
+window and open it again.
+
+## Finding the parts again on another iOS
+
+1. `NSStringFromBKSDisplayTags` for each bit names the car tag. It was bit 5;
+   bit 6 is CarPlay Instruments.
+2. Disassemble CarKit. The property names are the keys
+   `CARSessionConfiguration` and `CARScreenInfo` pass to their supplier. To see
+   which are missing, answer from an `NSDictionary` subclass that logs
+   `objectForKey:`.
+3. A black car screen with a running CarPlay app: read
+   `-[DBLockOutController lockOutMode]` (3 is Siri off) and the current view
+   area of the first `CARScreenInfo`.
+4. `/var/mobile/Library/Caches/vphone-carplay.log` has one line per step from
+   each process.
+
+## Checks
+
+The mechanism was worked out with a prototype of the same hooks on iPhone17,3,
+iOS 27.3: the CarPlay home screen from a cold boot, Music, a third-party
+CarPlay app and six taps at known positions all worked. This component, a
+rewrite of that prototype, has been built but not yet run in a guest.
+
+## Not covered
+
+- One screen size, 1280x720, and no instrument cluster, knob or hardware keys.
+- No other iPhone model or iOS version has been run. iOS 26 and earlier are
+  gated off, and iPads have no CarPlay.
+- Siri, phone calls and the car's own audio route.

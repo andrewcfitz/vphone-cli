@@ -24,6 +24,7 @@ extension GuestAPI {
         "libprefsfix.dylib",
         "libsigninfix.dylib", "libvphoneios17desktop.dylib", "libvphoneios16migration.dylib", "libvphoneios16desktop.dylib",
         "libvphonefolddisplay.dylib",
+        "libvphonecarplay.dylib",
         "libvphonefoldguard.dylib",
         "libvphonehinge.dylib",
         "libvphonebthci.dylib",
@@ -41,6 +42,7 @@ extension GuestAPI {
         "libvphonecellular.dylib",
         "libvphonememorywarning.dylib",
         "libvphonehinge.dylib", "libvphonebthci.dylib", "libvphonefoldguard.dylib", "libvphonefolddisplay.dylib",
+        "libvphonecarplay.dylib",
     ]
     static let environmentStaging = "/var/root/Library/Caches/vphone-environment"
 
@@ -130,7 +132,7 @@ extension GuestAPI {
             "reboot_required": !rootReadOnly || names.contains("launchdhook-vphone.dylib")
                 || names.contains("libvphonegyro.dylib") || names.contains("libvphoneaccelerometer.dylib")
                 || names.contains("libvphonehinge.dylib") || names.contains("libvphonefolddisplay.dylib")
-                || names.contains("SystemHook-vphone.dylib"),
+                || names.contains("libvphonecarplay.dylib") || names.contains("SystemHook-vphone.dylib"),
             "root_read_only": rootReadOnly,
         ]
     }

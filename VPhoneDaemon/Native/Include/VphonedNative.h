@@ -286,6 +286,18 @@ NSDictionary<NSString *, id> * _Nonnull vp_external_display_status(void);
 NSDictionary<NSString *, id> * _Nonnull vp_external_display_diagnostics(void);
 NSDictionary<NSString *, id> * _Nonnull vp_external_display_configure(BOOL enabled, NSInteger width, NSInteger height);
 NSData * _Nullable vp_external_display_frame(NSString * _Nullable * _Nullable error);
+/// One JPEG of the named render server display.
+NSData * _Nullable vp_render_display_frame(NSString * _Nonnull name, NSInteger width, NSInteger height,
+                                           NSString * _Nullable * _Nullable error);
+/// The virtual CarPlay display (VPhoneGuestComponents/CarPlay).
+bool vp_carplay_installed(void);
+NSDictionary<NSString *, id> * _Nonnull vp_carplay_status(void);
+/// False when the guest component did not turn the display on or off.
+bool vp_carplay_configure(BOOL enabled);
+NSData * _Nullable vp_carplay_frame(NSString * _Nullable * _Nullable error);
+/// One finger on the car's screen. Phase and coordinates as for vp_hid_touch2.
+/// False while the display is off.
+bool vp_carplay_touch(int phase, double x, double y);
 NSDictionary<NSString *, id> * _Nonnull vp_device_pose_get(void);
 /// Set the hinge to `angleDegrees` at once. `orientation` is CoreMotion's
 /// device orientation for the host controls (1 portrait … 6 face down), or 0

@@ -1811,6 +1811,22 @@ answer `unavailable` with or without the opt-in; turn it on with
 `accessibility.set {"feature":"assistive_touch","value":true}`. The inner Duo
 display's pointer mapping is not established by this opt-in.
 
+### Optional CarPlay display (2026-12-22)
+
+With the CarPlay display patch (`system-springboard-exp-carplay_display`, off by
+default) the capability `carplay_display` is listed and these methods answer.
+Without it they are `unavailable`.
+
+| Method | Parameters and behaviour |
+| --- | --- |
+| `display.carplay.status` | No parameters. Whether the display is on, and its size, always 1280x720. |
+| `display.carplay.configure` | `enabled: Bool`. Starts CarPlay on the car's display or ends it. Waits up to five seconds for backboardd; the CarPlay app draws a few seconds later. |
+| `display.carplay.frame` | No parameters; one JPEG of the car's screen. |
+| `display.carplay.touch` | `phase` (`down`, `move`, `up`) and `x`, `y` from 0 to 1. Send `down` and `up` for a tap. |
+
+`input.touch` keeps going to the phone. See
+`Research/Guest/virtual_carplay_display.md`.
+
 ### Optional Duo external display (local extension, 2026-10-29)
 
 The existing Duo display component supports one connected external monitor,

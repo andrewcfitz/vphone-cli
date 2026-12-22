@@ -206,6 +206,8 @@ static int vpExecve(const char *path, char *const argv[], char *const envp[]) {
 // The Duo's inner display: published by backboardd, resolved and shown by
 // SpringBoard. See FoldDisplay/libvphonefolddisplay.m.
 #define VP_FOLD_DISPLAY "/usr/lib/libvphonefolddisplay.dylib"
+// A CarPlay screen with no car. See CarPlay/libvphonecarplay.m.
+#define VP_CARPLAY "/usr/lib/libvphonecarplay.dylib"
 #define VP_MEMORY_WARNING "/usr/lib/libvphonememorywarning.dylib"
 #define VP_ATTITUDE_HOOK "/usr/lib/libvphoneattitude.dylib"
 #define VP_VIDEO_DECODE_HOOK "/usr/lib/libvphonevideodecode.dylib"
@@ -334,6 +336,7 @@ __attribute__((constructor)) static void vpLogProcess(void) {
         vpLoadLibrary("accelerometer-hook", VP_ACCELEROMETER_HOOK);
         vpLoadLibrary("hinge-hook", VP_HINGE_HOOK);
         vpLoadLibrary("fold-display", VP_FOLD_DISPLAY);
+        vpLoadLibrary("carplay", VP_CARPLAY);
         return;
     }
     if (vpIsLocationd(path)) {
@@ -362,7 +365,10 @@ __attribute__((constructor)) static void vpLogProcess(void) {
         // keeps the secure-indicator raise from crash-looping SpringBoard.
         vpLoadLibrary("fold-guard", VP_FOLD_GUARD);
         vpLoadLibrary("fold-display", VP_FOLD_DISPLAY);
+        vpLoadLibrary("carplay", VP_CARPLAY);
     }
+    if (vpPathHasSuffix(path, "/CarPlay.app/CarPlay"))
+        vpLoadLibrary("carplay", VP_CARPLAY);
     // Loaded before the app gate too: the swizzle must be in place before
     // Settings builds its follow-up section.
     if (isPreferences)

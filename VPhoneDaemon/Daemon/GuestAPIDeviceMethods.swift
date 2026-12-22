@@ -23,6 +23,10 @@ enum DeviceMethod: String, GuestMethod {
     case displayExternalDiagnostics = "display.external.diagnostics"
     case displayExternalConfigure = "display.external.configure"
     case displayExternalFrame = "display.external.frame"
+    case displayCarPlayStatus = "display.carplay.status"
+    case displayCarPlayConfigure = "display.carplay.configure"
+    case displayCarPlayFrame = "display.carplay.frame"
+    case displayCarPlayTouch = "display.carplay.touch"
     case deviceEnvironment = "device.environment"
     case deviceBasebin = "device.basebin"
     case displayBrightness = "display.brightness"
@@ -168,6 +172,20 @@ enum DeviceMethod: String, GuestMethod {
                                 .optional("ok", .boolean),
                                 .optional("width", .integer)])
         case .displayExternalFrame: MethodSpec(summary: "Capture one JPEG frame of the external display, base64 encoded", result: [.required("data", .string), .required("mime_type", .string)])
+        case .displayCarPlayStatus: MethodSpec(summary: "Read whether the virtual CarPlay display is on, and its size in pixels", result: [.required("enabled", .any),
+                                                        .required("height", .any),
+                                                        .required("width", .any)])
+        case .displayCarPlayConfigure:
+            MethodSpec(.required("enabled", .boolean, "true starts CarPlay on a virtual car display, false ends it"),
+                       summary: "Start or end CarPlay on a virtual car display", result: [.required("enabled", .any),
+                                .required("height", .any),
+                                .required("width", .any)])
+        case .displayCarPlayFrame: MethodSpec(summary: "Capture one JPEG frame of the CarPlay display, base64 encoded", result: [.required("data", .string), .required("mime_type", .string)])
+        case .displayCarPlayTouch:
+            MethodSpec(.required("phase", .string, "down, move or up"),
+                       .required("x", .number, "Horizontal position on the car display, 0 to 1 from the left"),
+                       .required("y", .number, "Vertical position on the car display, 0 to 1 from the top"),
+                       summary: "Send one finger event to the CarPlay display", result: [.required("phase", .string)])
         case .deviceEnvironment: MethodSpec(summary: "Report the jailbreak environment: layout, jbroot, basebin version and bootstrap tools", result: [.required("basebin_version", .string),
                                                      .required("bootstrap_tools_present", .object),
                                                      .required("euid", .integer),

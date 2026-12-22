@@ -133,6 +133,7 @@ enum GuestAPI {
 
     static let cachedIOSSuffixCapabilities: [String] =
         (GuestMemoryWarning.installed ? ["memory_warning"] : [])
+            + (vp_carplay_installed() ? ["carplay_display"] : [])
             + scriptCapabilities() + GuestHomePodDisplay.capabilities
             + GuestHomePodDebug.capabilities + GuestHomeViewDistance.capabilities + GuestCryptex.capabilities
 
