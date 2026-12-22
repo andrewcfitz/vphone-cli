@@ -14,8 +14,9 @@ extern CFIndex IOHIDEventGetIntegerValue(IOHIDEventRef event, uint32_t field);
 
 static id vpCarDisplay;
 static BOOL vpCarDisplayOn;
+static _Atomic long long vpHeldTag;
 static int vpCarStatusToken, vpCarTouchToken;
-static IMP vpOriginalDetectDisplays, vpOriginalDisplayUUID, vpOriginalDigitizerState, vpOriginalProcessEvent;
+static IMP vpOriginalDetectDisplays, vpOriginalSetTag, vpOriginalDisplayUUID, vpOriginalDigitizerState, vpOriginalProcessEvent;
 
 // MARK: - The display
 
@@ -53,6 +54,13 @@ static long long vpCarTag(void) {
     return 0;
 }
 
+// backboardd tags every display again while SpringBoard starts. Losing the car
+// tag then takes the screen away from CarPlay, which looks for it only once.
+static void vpSetTag(id self, SEL selector, long long tag) {
+    long long held = self == vpCarDisplay ? vpHeldTag : 0;
+    ((void (*)(id, SEL, long long))vpOriginalSetTag)(self, selector, held ?: tag);
+}
+
 static void vpApplyRequest(uint64_t request) {
     BOOL enable = (request & VP_CARPLAY_ENABLED) != 0;
     long long tag = enable ? vpCarTag() : 0;
@@ -60,6 +68,7 @@ static void vpApplyRequest(uint64_t request) {
         vpCarPlayLog(vpCarDisplay ? @"display: no car tag" : @"display: not added at start");
         request |= VP_CARPLAY_FAILED;
     } else if (vpCarDisplay) {
+        vpHeldTag = tag;
         VP_CALL(void, long long)(vpCarDisplay, sel_registerName("setTag:"), tag);
         VP_CALL(void, BOOL)(vpCarDisplay, sel_registerName("setEnabled:"), enable);
         vpCarDisplayOn = enable;
@@ -105,6 +114,7 @@ static long long vpProcessEvent(id self, SEL selector, IOHIDEventRef *event, id 
 void vpCarPlayInstallBackboard(void) {
     const VPCarPlayHook hooks[] = {
         {"CAWindowServer", "_detectDisplays", "v16@0:8", (IMP)vpDetectDisplays, &vpOriginalDetectDisplays},
+        {"CAWindowServerDisplay", "setTag:", "v24@0:8q16", (IMP)vpSetTag, &vpOriginalSetTag},
         {"BKHIDDirectTouchEventProcessor", "_queue_displayUUIDForDigitizerService:", "@24@0:8@16",
             (IMP)vpDisplayUUID, &vpOriginalDisplayUUID},
         {"BKHIDDirectTouchEventProcessor", "_queue_digitizerStateForService:", "@24@0:8@16",

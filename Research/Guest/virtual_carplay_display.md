@@ -23,6 +23,15 @@ Three processes each do one thing (`VPhoneGuestComponents/CarPlay`):
 An app with a CarPlay scene needs nothing: iOS opens it on the car's display as
 it would in a car.
 
+### Keeping the car tag
+
+backboardd tags every display more than once: when it detects them, and again
+when SpringBoard asks for it late in its start. A display it does not know gets
+bit 16, `(unknown)`. Turned on before that second pass, the screen lost its car
+tag 33 ms after CarPlay had found it, FrontBoard withdrew it, and CarPlay
+stayed black, since it looks for its screen only at launch. So while the
+display is on, `-[CAWindowServerDisplay setTag:]` keeps the car tag for it.
+
 ### The session
 
 `-[CARSessionStatus _sessionUpdatesQueue_updateSession]` normally looks for an
@@ -98,9 +107,13 @@ window and open it again.
 iPhone17,3 on iOS 27.3 with the `standard` patches plus this one, from a cold
 boot:
 
-- Eight cold boots in a row drew within 4 seconds of turning it on.
+- Turned on as soon as the guest answered after a cold boot, it drew 8 of 8
+  times, in 3.6 to 10.6 seconds. The second tagging came while it was on in 5.
+  Without the held tag, 7 of 8 stayed black.
+- A guest still starting can refuse the first try. The first start after an
+  install took 19 seconds to draw.
 - A held finger is lifted before the display goes off, and `up` returned 4 to
-  17 ms after the call.
+  27 ms after the call.
 - The CarPlay home screen draws, with the wallpaper and dock at full size.
 - A tap opens Settings, and the home button returns. Swipes in
   both directions change the page, 11 times in a row.
@@ -110,8 +123,7 @@ boot:
 - `frame` and `touch` are refused while the display is off.
 - `frame` answered 78 times a second, one request at a time.
 
-The library was placed on the system volume directly, not with
-`cfw update-environment`.
+The patch was installed with `cfw update-environment`, as an ordinary user.
 
 ## Not covered
 
