@@ -10,7 +10,8 @@
 
 #define VP_CALL(result, ...) ((result (*)(id, SEL, ##__VA_ARGS__))objc_msgSend)
 
-// One method to replace. `original` receives the old implementation.
+// One method to replace. `original` receives the old implementation. With no
+// replacement the method is only required to be there.
 typedef struct {
     const char *className;
     const char *selector;

@@ -21,7 +21,13 @@
 
 // The uptime in nanoseconds until which the phone's digitizer belongs to the
 // car. A deadline, not a switch: a touch whose end is lost gives it back.
+// The low bit is set with the finger's lift, and backboardd zeroes the state
+// once it has routed that lift.
 #define VP_CARPLAY_TOUCH "com.vphone.carplay.touch"
+#define VP_CARPLAY_LIFTING UINT64_C(1)
+
+// The status the CarPlay app started under, set once it has its car.
+#define VP_CARPLAY_APP "com.vphone.carplay.app"
 
 static inline bool VPhoneCarPlayIsOn(uint64_t status) {
     return (status & VP_CARPLAY_FLAGS) == VP_CARPLAY_ENABLED;

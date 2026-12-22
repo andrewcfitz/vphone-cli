@@ -35,6 +35,12 @@ announces it with `_sessionUpdatesQueue_notifyDidConnectSession:`.
 - Each `CARScreenInfo` needs `setCurrentViewArea:`. An accessory chooses the
   view area after it connects. With none current, the dock and the wallpaper
   are 0x0 and the screen stays black with no error.
+- The announcement goes through the main queue first. `DBSessionController`
+  creates its `CARSessionStatus`, which queues the first update, and registers
+  for `sessionDidConnect:` after that. A late observer is never told, so a car
+  that answered at once sometimes left the app idle and the screen black: 3
+  `car: connected` lines in the log instead of 4. Delaying that registration by
+  200 ms made it happen every time.
 - `isAuthenticated`, `isActivated` and `_sessionReady` answer yes for this one
   session. Every other session gets the original answer.
 - `-[DBSiriMonitor siriEnabled]` answers yes. CarPlay shows only a lock-out
@@ -50,15 +56,27 @@ unhooked, with a line in `vphone-carplay.log`.
 backboardd asks which display a digitizer belongs to for every event. During a
 car touch the phone's one digitizer answers with the car's display, the way the
 Duo's moves between its panels (`FoldDisplayBackboard.m`). vphoned publishes the
-time until which that holds: 30 seconds from the last event while the finger is
-down, 100 ms after it lifts. A lost lift therefore cannot leave the phone's
-screen dead, but a finger on the phone during a car touch lands on the car.
+time until which that holds, 30 seconds from the last event. A lost lift
+therefore cannot leave the phone's screen dead, but a finger on the phone during
+a car touch lands on the car.
+
+The lift ends it. `-[BKHIDDirectTouchEventProcessor
+processEvent:sender:dispatcher:]` has routed an event by the time it returns, so
+backboardd clears the time there, and vphoned holds the `up` call until it has.
+A fixed delay instead would send a late lift to the phone and leave the finger
+down in the car. vphoned also lifts a finger that is still down before it
+switches the display.
 
 ### Turning it off
 
 Closing the window turns the display off, invalidates the
-`CRSSessionController` and has the CarPlay app exit. CarKit reads the car once,
-so the next connection starts a new app. A respring ends the session; close the
+`CRSSessionController` and has the CarPlay app exit. A paused guest gets the
+request when it resumes. A start that backboardd does not answer in five seconds
+is withdrawn, so it cannot come on after it was reported as failed. CarKit reads the car once,
+so the next connection starts a new app. iOS starts it about ten seconds after
+the previous one ended, so reopening the window at once takes that long: 8.8 to
+10 seconds to a full picture one second after closing, under 2.1 after twelve.
+`frame` answers `CarPlay is starting` meanwhile. A respring ends the session; close the
 window and open it again.
 
 ## Finding the parts again on another iOS
@@ -80,6 +98,9 @@ window and open it again.
 iPhone17,3 on iOS 27.3 with the `standard` patches plus this one, from a cold
 boot:
 
+- Eight cold boots in a row drew within 4 seconds of turning it on.
+- A held finger is lifted before the display goes off, and `up` returned 4 to
+  17 ms after the call.
 - The CarPlay home screen draws, with the wallpaper and dock at full size.
 - A tap opens Settings, and the home button returns. Swipes in
   both directions change the page, 11 times in a row.

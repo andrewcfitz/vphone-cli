@@ -10,7 +10,7 @@
 #include <unistd.h>
 
 void vpCarPlayLog(NSString *line) {
-    int fd = open("/var/mobile/Library/Caches/vphone-carplay.log", O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0666);
+    int fd = open("/var/mobile/Library/Caches/vphone-carplay.log", O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC | O_NOFOLLOW, 0666);
     if (fd < 0) return;
     // backboardd runs as root and creates it first; the others run as mobile.
     fchmod(fd, 0666);
@@ -46,6 +46,7 @@ BOOL vpCarPlayInstallHooks(const VPCarPlayHook *hooks, size_t count) {
         return NO;
     }
     for (size_t i = 0; i < count; i++) {
+        if (!hooks[i].replacement) continue;
         Method method = class_getInstanceMethod(objc_getClass(hooks[i].className), sel_registerName(hooks[i].selector));
         *hooks[i].original = method_getImplementation(method);
         method_setImplementation(method, hooks[i].replacement);

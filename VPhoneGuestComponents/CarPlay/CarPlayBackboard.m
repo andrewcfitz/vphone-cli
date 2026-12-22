@@ -5,10 +5,17 @@
 #include <dlfcn.h>
 #include <time.h>
 
+typedef struct __IOHIDEvent *IOHIDEventRef;
+extern uint32_t IOHIDEventGetType(IOHIDEventRef event);
+extern CFIndex IOHIDEventGetIntegerValue(IOHIDEventRef event, uint32_t field);
+// IOHIDEventTypes.h: kIOHIDEventTypeDigitizer, kIOHIDEventFieldDigitizerTouch.
+#define VP_HID_DIGITIZER 11u
+#define VP_HID_DIGITIZER_TOUCH ((VP_HID_DIGITIZER << 16) | 9u)
+
 static id vpCarDisplay;
 static BOOL vpCarDisplayOn;
 static int vpCarStatusToken, vpCarTouchToken;
-static IMP vpOriginalDetectDisplays, vpOriginalDisplayUUID, vpOriginalDigitizerState;
+static IMP vpOriginalDetectDisplays, vpOriginalDisplayUUID, vpOriginalDigitizerState, vpOriginalProcessEvent;
 
 // MARK: - The display
 
@@ -82,6 +89,17 @@ static id vpDigitizerState(id self, SEL selector, id service) {
     return ((id (*)(id, SEL, id))vpOriginalDigitizerState)(self, selector, service);
 }
 
+// The event has been routed when the original returns, so this is where a lift
+// is known to have reached the car.
+static long long vpProcessEvent(id self, SEL selector, IOHIDEventRef *event, id sender, id dispatcher) {
+    BOOL lift = event && *event && IOHIDEventGetType(*event) == VP_HID_DIGITIZER &&
+        !IOHIDEventGetIntegerValue(*event, VP_HID_DIGITIZER_TOUCH);
+    long long result = ((long long (*)(id, SEL, IOHIDEventRef *, id, id))vpOriginalProcessEvent)(
+        self, selector, event, sender, dispatcher);
+    if (lift && (VPhoneCarPlayGetState(vpCarTouchToken) & VP_CARPLAY_LIFTING)) notify_set_state(vpCarTouchToken, 0);
+    return result;
+}
+
 // MARK: - Installation
 
 void vpCarPlayInstallBackboard(void) {
@@ -91,6 +109,9 @@ void vpCarPlayInstallBackboard(void) {
             (IMP)vpDisplayUUID, &vpOriginalDisplayUUID},
         {"BKHIDDirectTouchEventProcessor", "_queue_digitizerStateForService:", "@24@0:8@16",
             (IMP)vpDigitizerState, &vpOriginalDigitizerState},
+        {"BKHIDDirectTouchEventProcessor", "_queue_addDigitizerStateForService:", "@24@0:8@16", NULL, NULL},
+        {"BKHIDDirectTouchEventProcessor", "processEvent:sender:dispatcher:", "q40@0:8N^^{__IOHIDEvent}16@24@32",
+            (IMP)vpProcessEvent, &vpOriginalProcessEvent},
     };
     notify_register_check(VP_CARPLAY_STATUS, &vpCarStatusToken);
     notify_register_check(VP_CARPLAY_TOUCH, &vpCarTouchToken);

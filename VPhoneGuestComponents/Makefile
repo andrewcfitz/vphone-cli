@@ -560,7 +560,7 @@ $(FOLDDISPLAY): $(FOLDDISPLAY_SOURCES) $(FOLDDISPLAY_INPUTS) | $(STAGE)/folddisp
 $(CARPLAY): $(CARPLAY_SOURCES) $(CARPLAY_INPUTS) | $(STAGE)/carplay
 	$(CLANG) $(COMMON_FLAGS) -Wall -Wextra -Werror -Wno-unused-parameter -dynamiclib \
 		-install_name /usr/lib/libvphonecarplay.dylib -o $@ $(CARPLAY_SOURCES) \
-		-framework Foundation -Wl,-not_for_dyld_shared_cache
+		-framework Foundation -framework IOKit -Wl,-not_for_dyld_shared_cache
 	@codesign --force --sign - $@
 
 .PHONY: test-gyroscope test-accelerometer test-hinge

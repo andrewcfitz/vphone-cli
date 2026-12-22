@@ -1821,8 +1821,8 @@ Without it they are `unavailable`.
 | --- | --- |
 | `display.carplay.status` | No parameters. Whether the display is on, and its size, always 1280x720. |
 | `display.carplay.configure` | `enabled: Bool`. Starts CarPlay on the car's display or ends it. Waits up to five seconds for backboardd; the CarPlay app draws a few seconds later. |
-| `display.carplay.frame` | No parameters; one JPEG of the car's screen. |
-| `display.carplay.touch` | `phase` (`down`, `move`, `up`) and `x`, `y` from 0 to 1. Send `down` and `up` for a tap. |
+| `display.carplay.frame` | No parameters; one JPEG of the car's screen. Fails with `CarPlay is starting` until the CarPlay app runs. |
+| `display.carplay.touch` | `phase` (`down`, `move`, `up`) and `x`, `y` from 0 to 1. Send `down` and `up` for a tap. `up` returns once the guest has handled it, and is accepted while the display is off. |
 
 `input.touch` keeps going to the phone. See
 `Research/Guest/virtual_carplay_display.md`.

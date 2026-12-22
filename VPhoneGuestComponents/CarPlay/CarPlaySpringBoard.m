@@ -14,6 +14,7 @@ static void vpEndSession(void) {
 }
 
 static void vpStartSession(void) {
+    vpEndSession();
     dlopen("/System/Library/PrivateFrameworks/CarPlayServices.framework/CarPlayServices", RTLD_NOW);
     @try {
         vpCarSessionController = [objc_getClass("CRSSessionController") new];
@@ -26,7 +27,7 @@ static void vpStartSession(void) {
 void vpCarPlayInstallSpringBoard(void) {
     static int status;
     notify_register_dispatch(VP_CARPLAY_STATUS, &status, dispatch_get_main_queue(), ^(int token) {
-        BOOL on = VPhoneCarPlayIsOn(VPhoneCarPlayGetState(token));
+        uint64_t state = VPhoneCarPlayGetState(token);
         // The app exits on every change, so an enable while on starts afresh.
         vpEndSession();
         // Render displays do not drive the hardware observer's refresh; the
@@ -35,8 +36,9 @@ void vpCarPlayInstallSpringBoard(void) {
         if ([display respondsToSelector:sel_registerName("update")])
             VP_CALL(void)(display, sel_registerName("update"));
         // CarPlay looks for its screen once, when it launches.
-        if (on) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{
-            if (VPhoneCarPlayIsOn(VPhoneCarPlayGetState(token))) vpStartSession();
+        if (VPhoneCarPlayIsOn(state)) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_main_queue(), ^{
+            // A later change has its own start.
+            if (VPhoneCarPlayGetState(token) == state) vpStartSession();
         });
     });
 }

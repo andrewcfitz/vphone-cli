@@ -8,6 +8,7 @@ final class VPhoneCarPlayWindowController: NSWindowController, NSWindowDelegate 
     private let screen = VPhoneCarPlayScreenView()
     private let frames = VPhoneDisplayFrameLoop()
     private var ending: Task<Void, Never>?
+    private var owesEnd = false
     private var touches: [VPhoneCarPlayScreenView.Touch] = []
     private var sending: Task<Void, Never>?
     private(set) var isConfiguring = false
@@ -36,8 +37,16 @@ final class VPhoneCarPlayWindowController: NSWindowController, NSWindowDelegate 
         guard !isConfiguring, let control else { return }
         isConfiguring = true
         defer { isConfiguring = false }
+        owesEnd = false
         await ending?.value
-        _ = try await control.call("display.carplay.configure", params: ["enabled": true])
+        do {
+            _ = try await control.call("display.carplay.configure", params: ["enabled": true])
+        } catch {
+            // vphoned takes back a request it reports as failed. Any other
+            // error leaves open whether it got one.
+            if !(error is VPhoneGuestControl.GuestRPCFailure) { endCarPlay() }
+            throw error
+        }
         showWindow(nil)
         window?.makeKeyAndOrderFront(nil)
         onVisibilityChange?(true)
@@ -57,10 +66,28 @@ final class VPhoneCarPlayWindowController: NSWindowController, NSWindowDelegate 
         frames.stop()
         touches = []
         screen.image = nil
-        ending = Task { [weak control] in
-            _ = try? await control?.call("display.carplay.configure", params: ["enabled": false])
-        }
+        endCarPlay()
         onVisibilityChange?(false)
+    }
+
+    /// Asks until the guest answers. A paused or disconnected guest refuses,
+    /// and would come back with CarPlay on and no window to close.
+    private func endCarPlay() {
+        owesEnd = true
+        let touch = sending
+        ending = Task { [weak self] in
+            await touch?.value
+            while let self, owesEnd, let control {
+                do {
+                    _ = try await control.call("display.carplay.configure", params: ["enabled": false])
+                    owesEnd = false
+                } catch is VPhoneGuestControl.GuestRPCFailure {
+                    owesEnd = false
+                } catch {
+                    try? await Task.sleep(for: .milliseconds(500))
+                }
+            }
+        }
     }
 
     // MARK: - Touch
