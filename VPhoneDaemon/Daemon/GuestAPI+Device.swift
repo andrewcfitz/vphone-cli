@@ -105,6 +105,37 @@ extension GuestAPI {
                 throw GuestAPIError.operationFailed(error as String? ?? "External display capture failed")
             }
             return ["mime_type": "image/jpeg", "data": data.base64EncodedString()]
+        case .displayCarPlayStatus:
+            try requireCarPlay()
+            return vp_carplay_status()
+        case .displayCarPlayConfigure:
+            try requireCarPlay()
+            guard let enabled = params["enabled"] as? Bool else {
+                throw GuestAPIError.invalidRequest("enabled must be a boolean")
+            }
+            guard vp_carplay_configure(enabled) else {
+                throw GuestAPIError.operationFailed(
+                    "The guest could not switch its CarPlay display",
+                    hint: "Restart the guest if the CarPlay display patch was just installed",
+                )
+            }
+            return vp_carplay_status()
+        case .displayCarPlayFrame:
+            try requireCarPlay()
+            var error: NSString?
+            guard let data = vp_carplay_frame(&error) else {
+                throw GuestAPIError.operationFailed(error as String? ?? "CarPlay display capture failed")
+            }
+            return ["mime_type": "image/jpeg", "data": data.base64EncodedString()]
+        case .displayCarPlayTouch:
+            try requireCarPlay()
+            guard let phase = (params["phase"] as? String).flatMap(TouchPhase.init(rawValue:)) else {
+                throw GuestAPIError.invalidRequest("phase must be down, move or up")
+            }
+            guard vp_carplay_touch(touchPhaseCode(phase), number(params, "x"), number(params, "y")) else {
+                throw GuestAPIError.operationFailed("The CarPlay display is off")
+            }
+            return ["phase": phase.rawValue]
         case .deviceEnvironment:
             return try environmentReport()
         case .deviceBasebin:
@@ -286,6 +317,12 @@ extension GuestAPI {
     /// SpringBoardFoundation: closed, book (~100°) and open (a fraction of
     /// the 180° range, or a name).
     static let posePositions: [String: Double] = ["closed": 0, "book": 100, "open": 180]
+
+    private static func requireCarPlay() throws {
+        guard vp_carplay_installed() else {
+            throw GuestAPIError.unavailable("This guest has no CarPlay display; turn on its patch with cfw update-environment")
+        }
+    }
 
     /// Set a foldable guest's pose the way Apple's Duo tooling does. On a
     /// guest whose CoreMotion has the foldable's capabilities the virtual

@@ -20,6 +20,7 @@ public enum VPhoneGuestEnvironment {
         "libprefsfix.dylib",
         "libsigninfix.dylib", "libvphoneios17desktop.dylib", "libvphoneios16migration.dylib", "libvphoneios16desktop.dylib",
         "libvphonefolddisplay.dylib",
+        "libvphonecarplay.dylib",
         "libvphonefoldguard.dylib",
         "libvphonehinge.dylib",
         "libvphonebthci.dylib",
@@ -46,5 +47,6 @@ public enum VPhoneGuestEnvironment {
         "libvphonecellular.dylib",
         "libvphonememorywarning.dylib",
         "libvphonehinge.dylib", "libvphonebthci.dylib", "libvphonefoldguard.dylib", "libvphonefolddisplay.dylib",
+        "libvphonecarplay.dylib",
     ]
 }

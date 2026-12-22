@@ -86,14 +86,23 @@ NSDictionary<NSString *, id> *vp_external_display_configure(BOOL enabled, NSInte
 }
 
 NSData *vp_external_display_frame(NSString **error) {
+    NSDictionary *status = vp_external_display_status();
+    NSInteger width = [status[@"width"] integerValue], height = [status[@"height"] integerValue];
+    if (![status[@"enabled"] boolValue] || ![status[@"ok"] boolValue] ||
+        !((width == 1920 && height == 1080) || (width == 3840 && height == 2160))) {
+        if (error) *error = @"External display is disconnected";
+        return nil;
+    }
+    NSString *name = status[@"name"];
+    if (![name isEqual:@"VPhone External 1080p"] && ![name isEqual:@"VPhone External 4K"]) {
+        if (error) *error = @"Unexpected external display name";
+        return nil;
+    }
+    return vp_render_display_frame(name, width, height, error);
+}
+
+NSData *vp_render_display_frame(NSString *name, NSInteger width, NSInteger height, NSString **error) {
     @autoreleasepool {
-        NSDictionary *status = vp_external_display_status();
-        NSInteger width = [status[@"width"] integerValue], height = [status[@"height"] integerValue];
-        if (![status[@"enabled"] boolValue] || ![status[@"ok"] boolValue] ||
-            !((width == 1920 && height == 1080) || (width == 3840 && height == 2160))) {
-            if (error) *error = @"External display is disconnected";
-            return nil;
-        }
         void *io = dlopen("/System/Library/Frameworks/IOSurface.framework/IOSurface", RTLD_NOW);
         void *ca = dlopen("/System/Library/Frameworks/QuartzCore.framework/QuartzCore", RTLD_NOW);
         void *(*create)(CFDictionaryRef) = dlsym(io, "IOSurfaceCreate");
@@ -109,10 +118,6 @@ NSData *vp_external_display_frame(NSString **error) {
         void *surface = create((__bridge CFDictionaryRef)@{@"IOSurfaceWidth": @(width), @"IOSurfaceHeight": @(height),
             @"IOSurfaceBytesPerElement": @4, @"IOSurfacePixelFormat": @((uint32_t)'BGRA')});
         if (!surface) { if (error) *error = @"Cannot allocate display surface"; return nil; }
-        NSString *name = status[@"name"];
-        if (![name isEqual:@"VPhone External 1080p"] && ![name isEqual:@"VPhone External 4K"]) {
-            CFRelease(surface); if (error) *error = @"Unexpected external display name"; return nil;
-        }
         render(0, (__bridge CFStringRef)name, surface, 0, 0);
         if (lock(surface, 1, NULL) != KERN_SUCCESS) {
             CFRelease(surface); if (error) *error = @"Cannot read display surface"; return nil;

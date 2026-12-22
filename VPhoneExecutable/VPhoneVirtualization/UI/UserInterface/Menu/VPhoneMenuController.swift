@@ -140,6 +140,8 @@ class VPhoneMenuController {
             }
         }
     }
+    lazy var carPlayWindow = VPhoneCarPlayWindowController(control: control)
+    var carPlayItem: NSMenuItem?
     let supportsCamera: Bool
     var locationProvider: VPhoneLocationProvider?
     var locationMenuItem: NSMenuItem?
